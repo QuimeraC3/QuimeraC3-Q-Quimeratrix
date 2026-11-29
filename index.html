@@ -205,10 +205,16 @@
             -webkit-text-stroke: 1.5px #000;
             text-shadow: 0 0 18px rgba(56,189,248,.55), 0 5px 24px rgba(0,0,0,.9);
             filter: drop-shadow(0 0 20px rgba(200,139,50,.22));
+            transition: filter .25s ease, text-shadow .25s ease;
+        }
+        #completion-quimera:hover,
+        #completion-quimera:focus-visible {
+            filter: drop-shadow(0 0 28px rgba(56, 189, 248, 0.75)) drop-shadow(0 0 48px rgba(56, 189, 248, 0.55));
+            text-shadow: 0 0 24px rgba(56, 189, 248, 0.9), 0 0 42px rgba(56, 189, 248, 0.65), 0 5px 24px rgba(0, 0, 0, 0.9);
+            outline: none;
         }
         .completion-letter { display: inline-block; color: #fff; transition: color .35s ease, text-shadow .35s ease; }
         .completion-letter.gold { color: #c88b32; text-shadow: 0 0 18px rgba(200,139,50,.95), 0 0 34px rgba(200,139,50,.55); }
-        #completion-quimera:focus-visible { outline: 3px solid #38bdf8; outline-offset: 10px; }
         #completion-message {
             position: absolute; top: 22%; left: 50%; transform: translateX(-50%);
             width: min(1100px, 92vw); margin: 0; text-align: center;
