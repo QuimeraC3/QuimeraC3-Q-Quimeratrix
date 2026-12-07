@@ -6,6 +6,10 @@
     <title>Quimeratrix &bull; Bienvenida Modo Oculto</title>
     <!-- Favicon institucional basado en el emblema heráldico tradicional -->
     <link rel="icon" type="image/webp" href="Quimera_icon.webp">
+    <!-- Fluidez: la imagen del modal llega antes y el ecosistema se conecta por adelantado -->
+    <link rel="preload" as="image" href="Quimeratrix.webp" fetchpriority="high">
+    <link rel="preconnect" href="https://quimerac3.github.io" crossorigin>
+    <link rel="dns-prefetch" href="https://quimerac3.github.io">
     <style>
         :root {
             --accent: #c88b32;
@@ -550,11 +554,149 @@
             40% { transform: scale(1, 0.01); opacity: 1; filter: brightness(10); }
             100% { transform: scale(1, 1); opacity: 1; filter: brightness(1); }
         }
+
+        /* ═══════════════════════════════════════════════════════════════════════
+           ADAPTACIÓN A CUALQUIER PANTALLA · referencia 1600 × 900 px
+           · El modal ya no se desplaza: su contenido se mide y se ajusta (letra,
+             márgenes, glifos y candado) hasta verse completo dentro de la pantalla.
+           · En pantallas apaisadas, si el texto de bienvenida quedaría pequeño en
+             una columna, se reparte en dos columnas con un modal más ancho.
+           · --u = «1 rem» del modal (16 px a 1600×900); la calcula el script.
+           ═══════════════════════════════════════════════════════════════════════ */
+        :root { --app-h: 100vh; --vh1: calc(var(--app-h) / 100); --kb: 1; --kbpx: 1px; }
+        @supports (height: 100dvh) { :root { --app-h: 100dvh; } }
+        html { height: 100%; overflow: hidden; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overscroll-behavior: none; }
+        body { height: var(--app-h); width: 100%; touch-action: manipulation; }
+        #matrix-canvas, #intro-overlay, #initial-code-canvas { width: 100%; height: var(--app-h); }
+        #modal-principal { width: 100%; height: var(--app-h); padding: var(--m-top, 16px) 8px var(--m-bot, 16px); }
+
+        .contenido-modal-principal { --u: 16px; max-width: none; flex: none; }
+        .modal-scroll-wrapper { max-height: calc(var(--app-h) * 0.9); overflow: hidden; padding: calc(2.5 * var(--u)) calc(3 * var(--u)); }
+        .modal-scroll-wrapper.fit-fail { overflow-y: auto; }
+        .fitting, .fitting * { transition: none !important; }
+
+        .titulo-oculto { font-size: calc(3 * var(--u)); margin-bottom: calc(1.5 * var(--u)); padding: 0 calc(0.94 * var(--u)); line-height: 1.25; overflow-wrap: break-word; }
+        #view-zona-oculta p { font-size: calc(1.5 * var(--u)); margin-bottom: calc(1.2 * var(--u)); }
+        @media (max-width: 520px) { .titulo-oculto { font-size: calc(2.45 * var(--u)); letter-spacing: 0.06em; padding: 0; } }
+        .contenedor-enlace-final { margin-top: calc(3 * var(--u)); }
+        #iniciar-exploracion { font-size: calc(1.5 * var(--u)); }
+
+        /* Dos columnas (pantallas anchas y bajas) */
+        #view-zona-oculta.cols-2 { column-count: 2; column-gap: calc(2.4 * var(--u)); column-fill: balance; }
+        #view-zona-oculta.cols-2 .titulo-oculto { column-span: all; }
+        #view-zona-oculta.cols-2 p, #view-zona-oculta.cols-2 .contenedor-enlace-final { break-inside: avoid; }
+        #view-zona-oculta.cols-2 .contenedor-enlace-final { margin-top: calc(1.2 * var(--u)); }
+
+        /* Paginación del texto de bienvenida (pantallas angostas): sin desplazar, letra legible */
+        .qtx-pager { display: none; }
+        html.qtx-paged .qtx-pager { display: flex; align-items: center; justify-content: space-between; gap: calc(0.8 * var(--u)); margin-top: calc(1.6 * var(--u)); position: relative; z-index: 25; }
+        html.qtx-paged #view-zona-oculta > .pg-hide { display: none !important; }
+        html.qtx-paged .modal-scroll-wrapper { display: flex; flex-direction: column; }
+        html.qtx-paged #view-zona-oculta { flex: 1 0 auto; display: flex; flex-direction: column; }
+        html.qtx-paged #view-zona-oculta.cols-2 { display: block; }
+        html.qtx-paged #view-zona-oculta:not(.cols-2) .qtx-pager { margin-top: auto; padding-top: calc(1.6 * var(--u)); }
+        .qtx-pager button { font: inherit; font-size: calc(1.25 * var(--u)); font-weight: 800; letter-spacing: 0.06em; color: #fff; background: rgba(200, 139, 50, 0.55); border: 1px solid rgba(255, 255, 255, 0.35); border-radius: 999px; padding: calc(0.5 * var(--u)) calc(1.1 * var(--u)); cursor: pointer; -webkit-text-stroke: 0.5px #000; touch-action: manipulation; }
+        .qtx-pager button:hover { background: var(--accent); }
+        .qtx-pager button[disabled] { visibility: hidden; }
+        .qtx-pager .qtx-count { color: #fef384; font-weight: 800; font-size: calc(1.2 * var(--u)); text-shadow: 0 0 8px #000; }
+        .qtx-pager .qtx-next { animation: qtxNextPulse 1.6s ease-in-out infinite; }
+        @keyframes qtxNextPulse { 0%, 100% { box-shadow: 0 0 0 rgba(56, 189, 248, 0); } 50% { box-shadow: 0 0 14px rgba(56, 189, 248, 0.85); } }
+        #view-zona-oculta.qtx-page-in { animation: holoMaterialize 0.45s cubic-bezier(0.1, 1, 0.3, 1); }
+
+        /* Descifrador */
+        .descifrador-subtitle { color: #ffffff; font-weight: 700; margin-bottom: var(--u); font-size: calc(1.75 * var(--u)); line-height: 1.45; -webkit-text-stroke: 1px #000000; }
+        .glyphs-section-title { font-size: calc(1.5 * var(--u)); margin-bottom: calc(0.5 * var(--u)); }
+        .glyphs-section-title--second { margin-top: var(--u); }
+        .glyphs-wrapper { gap: calc(0.6 * var(--u)); margin: calc(0.8 * var(--u)) 0 calc(1.5 * var(--u)) 0; flex-wrap: nowrap; }
+        .glyph-box, .target-box { flex: none; width: calc(3.4375 * var(--u)); height: calc(4.6875 * var(--u)); font-size: calc(2.2 * var(--u)); border-radius: calc(0.5 * var(--u)); }
+        .reset-container { margin-top: calc(1.5 * var(--u)); display: flex; justify-content: center; }
+        #btn-reset { padding: calc(0.6 * var(--u)) calc(1.5 * var(--u)); font-size: calc(1.25 * var(--u)); font-weight: 600; -webkit-text-stroke: 0.5px #000000; border-radius: calc(1.25 * var(--u)); }
+        .lock-status { color: #38bdf8; font-family: monospace; font-size: calc(2 * var(--u)); font-weight: bold; margin-top: calc(1.5 * var(--u)); line-height: 1.35; text-shadow: 0 0 15px #38bdf8; -webkit-text-stroke: 0.8px #000000; }
+
+        /* Candado holográfico proporcional */
+        .holo-lock { width: calc(8.125 * var(--u)); height: calc(9.375 * var(--u)); margin: calc(2 * var(--u)) auto var(--u) auto; }
+        .holo-shackle { left: calc(1.5625 * var(--u)); width: calc(5 * var(--u)); height: calc(4.6875 * var(--u)); border-width: calc(0.5 * var(--u)); border-top-left-radius: calc(2.5 * var(--u)); border-top-right-radius: calc(2.5 * var(--u)); border-bottom: none; }
+        .holo-body { width: calc(8.125 * var(--u)); height: calc(5.9375 * var(--u)); border-width: calc(0.25 * var(--u)); border-radius: var(--u); }
+
+        /* Botones superiores: proporcionales, con mínimo legible */
+        .controls-bar { top: clamp(6px, calc(16 * var(--kbpx)), 40px); right: clamp(8px, calc(24 * var(--kbpx)), 60px); gap: clamp(6px, calc(16 * var(--kbpx)), 40px); }
+        .controls-bar .btn-control { font-size: clamp(11px, calc(13.6 * var(--kbpx)), 34px); padding: 0.45em 1.05em; border-radius: 999px; white-space: nowrap; }
+        @media (max-width: 420px), (max-height: 420px) { .controls-bar .btn-control { font-size: 11px; padding: 0.4em 0.85em; } }
+
+        /* Escena final: proporcional a la pantalla (ancho y alto) */
+        #completion-message { top: calc(22 * var(--vh1)); width: min(calc(1100 * var(--kbpx)), 94vw); font-size: clamp(11px, min(2.05vw, calc(2.76 * var(--vh1))), calc(24.8 * var(--kbpx))); line-height: 1.8; }
+        #completion-quimera { top: calc(68 * var(--vh1)); font-size: clamp(28px, min(10vw, calc(12.4 * var(--vh1))), calc(112 * var(--kbpx))); }
+        @media (max-width: 650px) {
+            #completion-quimera { top: calc(68 * var(--vh1)); font-size: clamp(28px, min(12vw, calc(9 * var(--vh1))), 4.5rem); }
+            #completion-message { top: calc(18 * var(--vh1)); width: 92vw; font-size: clamp(11px, min(3.1vw, calc(2.4 * var(--vh1))), 1.08rem); }
+        }
+
+        /* ═══════════════════════════════════════════════════════════════════════
+           MOTOR DE FLUIDEZ (CSS)
+           · Brillo del modal: antes se recalculaba una sombra enorme en cada cuadro;
+             ahora son dos capas fijas y solo se anima su opacidad (GPU).
+           · Láser: la barra se desplaza con transform (sin recalcular el diseño).
+           · Candado: flota con transform; su resplandor ya no se repinta.
+           · html.perf-lite: modo ligero automático para equipos modestos.
+           · html.is-hidden: pausa todas las animaciones si la pestaña no está visible.
+           ═══════════════════════════════════════════════════════════════════════ */
+        .modal-glow-shell { position: relative; flex: none; border-radius: 12px; }
+        .modal-glow-shell.hologram-glow-box { animation: none; }
+        .modal-glow-shell::before, .modal-glow-shell::after { content: ''; position: absolute; inset: 0; border-radius: 12px; pointer-events: none; }
+        .modal-glow-shell::before { box-shadow: 0 0 15px rgba(56, 189, 248, 0.4), 0 0 30px rgba(15, 118, 110, 0.3), 0 20px 25px -5px rgba(0, 0, 0, 0.5); }
+        .modal-glow-shell::after { box-shadow: 0 0 32px rgba(56, 189, 248, 0.95), 0 0 65px rgba(56, 189, 248, 0.65), 0 0 85px rgba(200, 139, 50, 0.55); opacity: 0; will-change: opacity; animation: qtxGlowPulse 3s ease-in-out infinite alternate; }
+        @keyframes qtxGlowPulse { 0% { opacity: 0; } 50% { opacity: 1; } 100% { opacity: 0; } }
+        .contenido-modal-principal { contain: layout paint; }
+
+        /* Láser: revelado con recorte + brillo (sin drop-shadow por cuadro); barra con transform */
+        @keyframes hyperLaserReveal {
+            0% { clip-path: inset(0 100% 0 0); filter: brightness(3.4) contrast(1.6); }
+            50% { filter: brightness(2.1) contrast(1.3); }
+            100% { clip-path: inset(0 0 0 0); filter: none; }
+        }
+        .laser-burn-effect.active-laser { will-change: clip-path, filter; }
+        .laser-burn-effect.active-laser::before {
+            left: 0; width: 100%; filter: none; box-shadow: none;
+            background: linear-gradient(90deg, transparent 0, transparent calc(100% - 110px), rgba(200, 139, 50, 0.28) calc(100% - 60px), rgba(56, 189, 248, 0.75) calc(100% - 20px), #fffbeb calc(100% - 9px), #ffffff calc(100% - 5px), rgba(56, 189, 248, 0.9) calc(100% - 1px), transparent 100%);
+            transform: translateX(-100%); will-change: transform, opacity;
+            animation: qtxLaserBar 0.6s cubic-bezier(0.15, 1, 0.2, 1) forwards;
+        }
+        @keyframes qtxLaserBar { 0% { transform: translateX(-100%); opacity: 1; } 90% { opacity: 1; } 100% { transform: translateX(0); opacity: 0; } }
+
+        /* Transiciones entre vistas más ágiles */
+        .vaporize-effect { animation-duration: 0.55s; }
+        .materialize-effect { animation-duration: 0.6s; }
+
+        /* Candado: flotación por transform; resplandor fijo en su propia capa */
+        @keyframes holoFloat { 0% { transform: translateY(0); } 100% { transform: translateY(calc(-0.625 * var(--u))); } }
+        .holo-lock { filter: drop-shadow(0 0 24px rgba(56, 189, 248, 0.85)); will-change: transform; }
+
+        /* Glifos: cada recuadro es independiente (cambiar su letra no recalcula el resto) */
+        .glyph-box, .target-box { contain: strict; transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease, opacity .2s ease, background-color .2s ease, color .2s ease; }
+
+        #matrix-canvas, #initial-code-canvas { contain: strict; }
+
+        /* Palabra QUIMERA: el dorado es una capa propia por letra; solo cambia su opacidad (sin repintar el halo) */
+        #completion-quimera { filter: none; text-shadow: 0 0 18px rgba(56,189,248,.55), 0 5px 24px rgba(0,0,0,.9), 0 0 20px rgba(200,139,50,.22); }
+        .completion-letter { position: relative; transition: none; }
+        .completion-letter.gold { color: #ffffff; text-shadow: none; }
+        .completion-letter::after { content: attr(data-ch); position: absolute; left: 0; top: 0; width: 100%; height: 100%; color: #c88b32; text-shadow: 0 0 18px rgba(200, 139, 50, .95), 0 0 34px rgba(200, 139, 50, .55); opacity: 0; transition: opacity .35s ease; will-change: opacity; pointer-events: none; }
+        .completion-letter.gold::after { opacity: 1; }
+
+        html.is-hidden *, html.is-hidden *::before, html.is-hidden *::after { animation-play-state: paused !important; }
+        html.perf-lite .modal-glow-shell::after { animation-duration: 5s; }
+        html.perf-lite .laser-burn-effect.active-laser::after { display: none; }
+        html.perf-lite .crt-screen-effect::before { opacity: 0.6; }
+        html.perf-lite .holo-lock { filter: none; }
+        @media (prefers-reduced-motion: reduce) {
+            .modal-glow-shell::after { animation: none; opacity: .5; }
+            .holo-lock { animation: none; }
+        }
     </style>
 </head>
 <body>
 
-    <audio id="bg-music" src="Tango_Futuro_(Lado_B).mp3" loop preload="auto"></audio>
+    <audio id="bg-music" src="Tango_Futuro_(Lado_B).mp3" loop preload="metadata"></audio>
     <canvas id="matrix-canvas"></canvas>
     <!-- Capa final: QUIMERA aparece detrás del modal y permanece sobre la lluvia Matrix -->
     <div id="completion-stage" aria-live="polite">
@@ -573,7 +715,8 @@
 
     <!-- MODAL ÚNICO UNIFICADO DEL ECOSISTEMA -->
     <div id="modal-principal">
-        <div class="contenido-modal-principal crt-screen-effect hologram-glow-box">
+        <div class="modal-glow-shell hologram-glow-box">
+        <div class="contenido-modal-principal crt-screen-effect">
             <div class="modal-scroll-wrapper" id="modal-inner-scroll">
 
                 <!-- VISTA 1: ZONA OCULTA DE QUIMERA -->
@@ -630,18 +773,18 @@
                 <!-- VISTA 2: DESCIFRADOR DE GLIFOS (INICIALMENTE OCULTA) -->
                 <div id="view-descifrador" style="display: none;">
                     <h2 class="titulo-oculto">ENCUENTRA LA CONTRASEÑA</h2>
-                    <p style="color: #ffffff; font-weight: 700; margin-bottom: 1rem; font-size: clamp(1.5rem, 3.0vw, 1.75rem); -webkit-text-stroke: 1.0px #000000;" id="descifrador-subtitle">Fase 1: En la zona del CRIPTEX, haz clic en cada recuadro para revelar el banco de glifos:</p>
+                    <p class="descifrador-subtitle" id="descifrador-subtitle">Fase 1: En la zona del CRIPTEX, haz clic en cada recuadro para revelar el banco de glifos:</p>
 
                     <div id="puzzle-content-area">
                         <div class="glyphs-section-title">CRIPTEX (Descubre los 7 glifos):</div>
                         <div class="glyphs-wrapper" id="source-glyphs-container"></div>
 
-                        <div class="glyphs-section-title" style="margin-top: 1rem;">CODEX - INTRODUCE LA CONTRASEÑA:</div>
+                        <div class="glyphs-section-title glyphs-section-title--second">CODEX - INTRODUCE LA CONTRASEÑA:</div>
                         <div class="glyphs-wrapper" id="target-glyphs-container"></div>
 
                         <!-- Botón REINICIAR centrado -->
-                        <div style="margin-top: 1.5rem; display: flex; justify-content: center;" id="reset-container">
-                            <button class="btn-control" id="btn-reset" style="padding: 0.6rem 1.5rem; font-size: clamp(1.0rem, 2.0vw, 1.25rem); font-weight: 600; -webkit-text-stroke: 0.5px #000000;">REINICIAR</button>
+                        <div class="reset-container" id="reset-container">
+                            <button class="btn-control" id="btn-reset">REINICIAR</button>
                         </div>
                     </div>
 
@@ -651,15 +794,50 @@
                             <div class="holo-shackle"></div>
                             <div class="holo-body"></div>
                         </div>
-                        <p style="color: #38bdf8; font-family: monospace; font-size: clamp(1.4rem, 3vw, 2rem); font-weight: bold; margin-top: 1.5rem; text-shadow: 0 0 15px #38bdf8; -webkit-text-stroke: 0.8px #000000;">SISTEMA DESBLOQUEADO: ACCEDIENDO...</p>
+                        <p class="lock-status">SISTEMA DESBLOQUEADO: ACCEDIENDO...</p>
                     </div>
                 </div>
 
             </div>
         </div>
+        </div>
     </div>
 
     <script>
+        /* ═══════════════════════════════════════════════════════════════════════
+           MOTOR DE FLUIDEZ
+           · Sonda de rendimiento: mide los cuadros por segundo reales y activa el modo ligero
+             (html.perf-lite) si el equipo no sostiene la animación con soltura.
+           · Pausa: con la pestaña oculta se detienen animaciones y bucles.
+           · Precarga del ecosistema al apuntar/tocar QUIMERA y al resolver el acertijo.
+           ═══════════════════════════════════════════════════════════════════════ */
+        const PERF = { lite: false, hidden: document.hidden, fps: 60 };
+        (function perfEngine() {
+            const root = document.documentElement;
+            const lowSpec = (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) || (navigator.connection && navigator.connection.saveData);
+            const setLite = (v) => { PERF.lite = v; root.classList.toggle('perf-lite', v); };
+            if (lowSpec) setLite(true);
+            document.addEventListener('visibilitychange', () => { PERF.hidden = document.hidden; root.classList.toggle('is-hidden', document.hidden); });
+            window.addEventListener('load', () => setTimeout(() => {
+                let frames = 0, t0 = performance.now(), slow = 0, last = t0;
+                const probe = (now) => {
+                    frames++; if (now - last > 34) slow++; last = now;
+                    if (now - t0 < 2500) return requestAnimationFrame(probe);
+                    PERF.fps = frames * 1000 / (now - t0);
+                    if (!PERF.lite && (PERF.fps < 42 || slow > frames * 0.35)) setLite(true);
+                };
+                if (!document.hidden) requestAnimationFrame(probe);
+            }, 1500));
+            const done = new Set();
+            PERF.prefetch = (href) => {
+                if (!href || done.has(href) || !/^https?:/.test(href)) return;
+                done.add(href); const l = document.createElement('link'); l.rel = 'prefetch'; l.href = href; document.head.appendChild(l);
+            };
+            const onPoint = (e) => { const a = e.target.closest && e.target.closest('a[href]'); if (a) PERF.prefetch(a.href); };
+            document.addEventListener('pointerover', onPoint, { passive: true });
+            document.addEventListener('touchstart', onPoint, { passive: true });
+        })();
+
         // CONFIGURACIÓN DE REDIRECCIÓN AL ECOSISTEMA
         const ECOSYSTEM_URL = "https://quimerac3.github.io/QuimeraC3-Q/";
 
@@ -673,56 +851,69 @@
         const latin = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
         const alphabet = katakana + latin;
 
+        let glyphAtlas = null, matrixRaf = 0, matrixLast = 0;
+        function buildGlyphAtlas() {
+            /* cada símbolo se dibuja una sola vez; después solo se copian píxeles (drawImage) */
+            glyphAtlas = document.createElement('canvas'); glyphAtlas.width = alphabet.length * fontSize; glyphAtlas.height = fontSize + 4;
+            const g = glyphAtlas.getContext('2d'); g.fillStyle = '#c88b32'; g.font = `${fontSize}px monospace`; g.textBaseline = 'bottom';
+            for (let i = 0; i < alphabet.length; i++) g.fillText(alphabet[i], i * fontSize, fontSize + 2);
+        }
         function initMatrix() {
             matrixCanvas.width = window.innerWidth;
             matrixCanvas.height = window.innerHeight;
             const columns = Math.floor(matrixCanvas.width / fontSize);
-            drops = Array(columns).fill(1);
+            const step = PERF.lite ? 2 : 1;
+            drops = Array(columns).fill(1).map((v, i) => (i % step ? -1e9 : v));
         }
-
         function drawMatrix() {
             matrixCtx.globalCompositeOperation = 'destination-out';
-            matrixCtx.fillStyle = 'rgba(0, 0, 0, 0.08)'; 
+            matrixCtx.fillStyle = 'rgba(0, 0, 0, 0.08)';
             matrixCtx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
-
             matrixCtx.globalCompositeOperation = 'source-over';
-            matrixCtx.fillStyle = '#c88b32';
-            matrixCtx.font = `${fontSize}px monospace`;
-
+            const H = matrixCanvas.height, gh = fontSize + 4;
             for (let i = 0; i < drops.length; i++) {
-                const text = alphabet.charAt(Math.floor(Math.random() * alphabet.length));
-                const x = i * fontSize;
-                const y = drops[i] * fontSize;
-
-                matrixCtx.fillText(text, x, y);
-
-                if (y > matrixCanvas.height && Math.random() > 0.975) {
-                    drops[i] = 0;
-                }
+                if (drops[i] < 0) continue;
+                const k = (Math.random() * alphabet.length) | 0, y = drops[i] * fontSize;
+                matrixCtx.drawImage(glyphAtlas, k * fontSize, 0, fontSize, gh, i * fontSize, y - fontSize - 2, fontSize, gh);
+                if (y > H && Math.random() > 0.975) drops[i] = 0;
                 drops[i]++;
             }
         }
-
+        function matrixLoop(now) {
+            matrixRaf = requestAnimationFrame(matrixLoop);
+            if (PERF.hidden) return;                          // pestaña oculta: no se dibuja
+            if (now - matrixLast < 33) return;                // ~30 cuadros por segundo, como el original
+            matrixLast = now; drawMatrix();
+        }
         function startMatrix() {
+            if (!glyphAtlas) buildGlyphAtlas();
             initMatrix();
-            if (!matrixInterval) {
-                matrixInterval = setInterval(drawMatrix, 33);
-            }
+            if (!matrixRaf) matrixRaf = requestAnimationFrame(matrixLoop);
         }
 
-        window.addEventListener('resize', initMatrix);
+        let matrixResizeT = 0;
+        window.addEventListener('resize', () => { clearTimeout(matrixResizeT); matrixResizeT = setTimeout(initMatrix, 120); });
 
         // SECUENCIA DE REVELADO LÁSER SECUENCIAL
         async function iniciarEscrituraLaser() {
             const elementos = Array.from(document.querySelectorAll('#view-zona-oculta .laser-burn-effect'));
-            
+            const wait = (ms) => new Promise(r => setTimeout(r, ms));
+            /* un toque, clic o tecla completa el revelado al instante */
+            let skip = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const onSkip = () => { skip = true; };
+            const skipTarget = document.getElementById('modal-principal');
+            skipTarget.addEventListener('pointerdown', onSkip, { passive: true });
+            window.addEventListener('keydown', onSkip);
+
             for (let el of elementos) {
+                if (skip) break;
                 el.classList.add('active-laser');
-                await new Promise(r => setTimeout(r, 180));
+                await wait(95);
             }
+            if (!skip) await wait(600);
 
-            await new Promise(r => setTimeout(r, 600));
-
+            skipTarget.removeEventListener('pointerdown', onSkip);
+            window.removeEventListener('keydown', onSkip);
             for (let el of elementos) {
                 el.classList.remove('active-laser');
                 el.classList.add('revealed');
@@ -764,15 +955,18 @@
 
         const fullscreenToggle = document.getElementById('fullscreen-toggle');
         fullscreenToggle.addEventListener('click', () => {
-            if (!document.fullscreenElement) {
-                document.documentElement.requestFullscreen().then(() => {
-                    fullscreenToggle.textContent = '❌ Salir Pantalla Completa';
-                });
+            const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+            const de = document.documentElement;
+            if (!fsEl) {
+                const req = de.requestFullscreen ? de.requestFullscreen() : (de.webkitRequestFullscreen && de.webkitRequestFullscreen());
+                Promise.resolve(req).then(() => { fullscreenToggle.textContent = '❌ Salir Pantalla Completa'; }).catch(() => {});
             } else {
-                document.exitFullscreen().then(() => {
-                    fullscreenToggle.textContent = '⛶ Pantalla Completa';
-                });
+                const ex = document.exitFullscreen ? document.exitFullscreen() : (document.webkitExitFullscreen && document.webkitExitFullscreen());
+                Promise.resolve(ex).then(() => { fullscreenToggle.textContent = '⛶ Pantalla Completa'; }).catch(() => {});
             }
+        });
+        document.addEventListener('fullscreenchange', () => {
+            fullscreenToggle.textContent = document.fullscreenElement ? '❌ Salir Pantalla Completa' : '⛶ Pantalla Completa';
         });
 
         // SECUENCIA DE INTRO Y SALIDA
@@ -781,7 +975,7 @@
             const modalPrincipal = document.getElementById('modal-principal');
             const controlsBar = document.querySelector('.controls-bar');
 
-            setTimeout(() => { overlay.style.backgroundColor = '#000000'; }, 300);
+            setTimeout(() => { overlay.style.backgroundColor = '#000000'; }, 200);
 
             setTimeout(() => {
                 initMatrix();                     
@@ -794,10 +988,10 @@
                     if (controlsBar) {
                         controlsBar.classList.add('tv-turn-on');
                     }
-                    setTimeout(iniciarEscrituraLaser, 700);
-                }, 1200);
+                    setTimeout(iniciarEscrituraLaser, 450);
+                }, 750);
 
-            }, 800);
+            }, 550);
         }
 
         // LÓGICA DEL DESCIFRADOR CON CÓDIGO MATRIX (AEIUMQR -> QUIMERA)
@@ -821,21 +1015,26 @@
             renderPuzzle();
         }
 
+        let glyphLoopId = 0;
         function startSourceMatrixIntervals() {
             sourceIntervals.forEach(clearInterval);
             sourceIntervals = [];
-
-            for (let i = 0; i < 7; i++) {
-                const interval = setInterval(() => {
-                    if (!sourceRevealed[i]) {
-                        const box = document.getElementById(`source-box-${i}`);
-                        if (box) {
-                            box.textContent = alphabet.charAt(Math.floor(Math.random() * alphabet.length));
-                        }
-                    }
-                }, 60);
-                sourceIntervals.push(interval);
-            }
+            if (glyphLoopId) cancelAnimationFrame(glyphLoopId);
+            let last = 0;
+            const tick = (now) => {
+                if (sourceRevealed.every(Boolean)) { glyphLoopId = 0; return; }
+                glyphLoopId = requestAnimationFrame(tick);
+                if (PERF.hidden || now - last < 60) return;
+                last = now;
+                for (let i = 0; i < 7; i++) {
+                    if (sourceRevealed[i]) continue;
+                    const box = document.getElementById(`source-box-${i}`);
+                    if (!box) continue;
+                    const ch = alphabet.charAt((Math.random() * alphabet.length) | 0);
+                    if (box.firstChild && box.firstChild.nodeType === 3) box.firstChild.nodeValue = ch; else box.textContent = ch;
+                }
+            };
+            glyphLoopId = requestAnimationFrame(tick);
         }
 
         function renderPuzzle() {
@@ -947,6 +1146,7 @@
         function animateCompletionWord() {
             const word = document.getElementById('completion-quimera');
             const letters = Array.from(word.querySelectorAll('.completion-letter'));
+            letters.forEach((l) => { if (!l.dataset.ch) l.dataset.ch = l.textContent; });
             const stepTime = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 400 : 120;
 
             if (completionColorTimer) clearTimeout(completionColorTimer);
@@ -955,7 +1155,6 @@
                 const paintGold = () => {
                     if (i < letters.length) {
                         letters[i].classList.add('gold');
-                        letters[i].style.color = '#c88b32';
                         i++;
                         completionColorTimer = setTimeout(paintGold, stepTime);
                     } else {
@@ -963,7 +1162,6 @@
                         const paintWhite = () => {
                             if (j < letters.length) {
                                 letters[j].classList.remove('gold');
-                                letters[j].style.color = '#ffffff';
                                 j++;
                                 completionColorTimer = setTimeout(paintWhite, stepTime);
                             } else {
@@ -1005,16 +1203,30 @@
             const phrase = 'CÓDIGO INICIAL: 05-20-21-05.';
             const width = window.innerWidth;
             const height = window.innerHeight;
-            canvas.width = width;
-            canvas.height = height;
+            const dpr = Math.min(window.devicePixelRatio || 1, PERF.lite ? 1 : 2);
+            canvas.width = Math.round(width * dpr);
+            canvas.height = Math.round(height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
             const measure = document.createElement('canvas').getContext('2d');
-            let fontSize = Math.min(Math.max(26, width * 0.039), 58);
+            const kStage = Math.min(width / 1600, height / 900);
+            let fontSize = Math.min(Math.max(18, 58 * Math.max(kStage, Math.min(1, width / 1600 * 1.55))), 58 * Math.max(1, kStage));
             measure.font = `900 ${fontSize}px 'Courier New', monospace`;
             const measured = measure.measureText(phrase).width;
             const maxWidth = width * 0.92;
             if (measured > maxWidth && measured > 0) fontSize = Math.floor(fontSize * (maxWidth / measured));
-            const phraseY = Math.min(height * 0.45, height - 45);
+            let phraseY = Math.min(height * 0.45, height - 45);
+            /* hueco libre entre el mensaje y la palabra QUIMERA */
+            const msgEl = document.getElementById('completion-message');
+            const qEl = document.getElementById('completion-quimera');
+            if (msgEl && qEl) {
+                const mr = msgEl.getBoundingClientRect(), qr = qEl.getBoundingClientRect();
+                const gapTop = mr.bottom, gapBottom = qr.top + qr.height * 0.12;
+                if (gapBottom - gapTop > 10) {
+                    phraseY = (gapTop + gapBottom) / 2;
+                    fontSize = Math.max(10, Math.min(fontSize, Math.floor((gapBottom - gapTop) * 0.62)));
+                }
+            }
 
             // Accesibilidad: con movimiento reducido, se presenta la frase sin partículas.
             if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -1048,8 +1260,10 @@
                 [targets[i], targets[j]] = [targets[j], targets[i]];
             }
 
-            const particleCount = Math.min(targets.length, width < 600 ? 2800 : 5200);
-            const particles = [];
+            const particleCount = Math.min(targets.length, PERF.lite ? 2400 : (width < 600 ? 2800 : 5200));
+            const COLORS = ['56, 189, 248', '255, 255, 255', '200, 139, 50'];
+            const groups = COLORS.map((c) => ({ fill: `rgba(${c}, .88)`, stroke: `rgba(${c}, .28)`, list: [] }));
+            let lastEnd = 0;
             for (let i = 0; i < particleCount; i++) {
                 const target = targets[i];
                 const mode = Math.random();
@@ -1066,45 +1280,88 @@
                     sy = Math.random() * height;
                 }
                 const roll = Math.random();
-                const colorRGB = roll > .72 ? '56, 189, 248' : roll > .42 ? '255, 255, 255' : '200, 139, 50';
-                particles.push({
+                const g = roll > .72 ? 0 : roll > .42 ? 1 : 2;
+                const p = {
                     sx, sy, tx: target.x, ty: target.y,
                     delay: Math.random() * 600,
                     duration: 1400 + Math.random() * 800,
-                    colorRGB, size: 1.4 + Math.random() * 1.6,
+                    size: 1.4 + Math.random() * 1.6,
                     trail: Math.random() > .5
-                });
+                };
+                lastEnd = Math.max(lastEnd, p.delay + p.duration);
+                groups[g].list.push(p);
             }
 
             canvas.style.opacity = '1';
             const startTime = performance.now();
             let glitchStartTime = 0, waveStartTime = 0, allArrived = false, glitchDone = false;
+            let baked = null, lastPulse = 0;
             const WAVE_DURATION = 1400, GLITCH_DURATION = 320;
 
+            /* un color por grupo: el estilo se asigna 3 veces por cuadro, no 5 200 */
+            function drawParticles(c, elapsed) {
+                let arrived = 0;
+                c.lineWidth = 1.2;
+                for (const g of groups) {
+                    const trails = new Path2D(); let hasTrail = false;
+                    c.fillStyle = g.fill;
+                    for (const p of g.list) {
+                        const localT = Math.max(0, elapsed - p.delay);
+                        const t = Math.min(1, localT / p.duration);
+                        const eased = 1 - Math.pow(1 - t, 3);
+                        const x = p.sx + (p.tx - p.sx) * eased;
+                        const y = p.sy + (p.ty - p.sy) * eased;
+                        if (t >= 1) arrived++;
+                        if (p.trail && t < .95) {
+                            const trailT = Math.max(0, eased - .18);
+                            trails.moveTo(p.sx + (p.tx - p.sx) * trailT, p.sy + (p.ty - p.sy) * trailT);
+                            trails.lineTo(x, y); hasTrail = true;
+                        }
+                        const s = t > .95 ? p.size * 1.25 : p.size;
+                        c.fillRect(x - s / 2, y - s / 2, s, s);
+                    }
+                    if (hasTrail) { c.strokeStyle = g.stroke; c.stroke(trails); }
+                }
+                return arrived;
+            }
+            /* el halo pulsante se dibuja una sola vez (el desenfoque es costoso) y luego solo cambia su intensidad */
+            let glowCache = null;
+            function drawPulse(now, ry, rh) {
+                const pulse = .55 + .45 * Math.sin(now * .0028);
+                if (!glowCache) {
+                    glowCache = document.createElement('canvas');
+                    glowCache.width = canvas.width; glowCache.height = canvas.height;
+                    const gc = glowCache.getContext('2d');
+                    gc.setTransform(dpr, 0, 0, dpr, 0, 0);
+                    gc.font = `900 ${fontSize}px 'Courier New', monospace`;
+                    gc.textAlign = 'center'; gc.textBaseline = 'middle';
+                    gc.fillStyle = 'rgba(56, 189, 248, .055)';
+                    gc.shadowBlur = 32 * dpr; gc.shadowColor = '#38bdf8';
+                    gc.fillText(phrase, width / 2, phraseY);
+                }
+                ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = pulse;
+                if (ry === undefined) ctx.drawImage(glowCache, 0, 0, width, height);
+                else ctx.drawImage(glowCache, 0, ry * dpr, glowCache.width, rh * dpr, 0, ry, width, rh);
+                ctx.restore();
+            }
+
             function draw(now) {
+                if (baked) {
+                    /* fase final: imagen fija + pulso de luz a 30 cps */
+                    codeAnimationFrame = requestAnimationFrame(draw);
+                    if (now - lastPulse < 33) return;
+                    lastPulse = now;
+                    /* solo se repinta la franja del código, no toda la pantalla */
+                    const ry = Math.max(0, phraseY - fontSize * 1.6 - 48), rh = Math.min(height - ry, fontSize * 3.2 + 96);
+                    ctx.clearRect(0, ry, width, rh);
+                    ctx.drawImage(baked, 0, ry * dpr, baked.width, rh * dpr, 0, ry, width, rh);
+                    drawPulse(now, ry, rh);
+                    return;
+                }
                 ctx.clearRect(0, 0, width, height);
                 const elapsed = now - startTime;
                 ctx.globalCompositeOperation = 'lighter';
-                let arrivedCount = 0;
-                for (const p of particles) {
-                    const localT = Math.max(0, elapsed - p.delay);
-                    const t = Math.min(1, localT / p.duration);
-                    const eased = 1 - Math.pow(1 - t, 3);
-                    const x = p.sx + (p.tx - p.sx) * eased;
-                    const y = p.sy + (p.ty - p.sy) * eased;
-                    if (t >= 1) arrivedCount++;
-                    if (p.trail && t < .95) {
-                        const trailT = Math.max(0, eased - .18);
-                        const tx = p.sx + (p.tx - p.sx) * trailT;
-                        const ty = p.sy + (p.ty - p.sy) * trailT;
-                        ctx.strokeStyle = `rgba(${p.colorRGB}, .28)`;
-                        ctx.lineWidth = p.size * .55;
-                        ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(x, y); ctx.stroke();
-                    }
-                    ctx.fillStyle = `rgba(${p.colorRGB}, .88)`;
-                    const particleSize = t > .95 ? p.size * 1.25 : p.size;
-                    ctx.fillRect(x - particleSize / 2, y - particleSize / 2, particleSize, particleSize);
-                }
+                const arrivedCount = drawParticles(ctx, elapsed);
                 ctx.globalCompositeOperation = 'source-over';
                 if (!allArrived && particleCount && arrivedCount / particleCount > .92) {
                     allArrived = true;
@@ -1142,20 +1399,25 @@
                         ctx.restore();
                     }
                 }
-                if (allArrived) {
-                    const pulse = .55 + .45 * Math.sin(now * .0028);
-                    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-                    ctx.font = `900 ${fontSize}px 'Courier New', monospace`;
-                    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                    ctx.fillStyle = `rgba(56, 189, 248, ${.055 * pulse})`;
-                    ctx.shadowBlur = 32 * pulse; ctx.shadowColor = '#38bdf8';
-                    ctx.fillText(phrase, width / 2, phraseY);
-                    ctx.restore();
+                if (allArrived) drawPulse(now);
+                /* todas las partículas asentadas y la onda terminada: se hornean en una imagen */
+                if (elapsed > lastEnd + 60 && waveStartTime > 0 && now - waveStartTime >= WAVE_DURATION) {
+                    baked = document.createElement('canvas');
+                    baked.width = canvas.width; baked.height = canvas.height;
+                    const bc = baked.getContext('2d');
+                    bc.setTransform(dpr, 0, 0, dpr, 0, 0);
+                    bc.globalCompositeOperation = 'lighter';
+                    drawParticles(bc, Infinity);
                 }
                 codeAnimationFrame = requestAnimationFrame(draw);
             }
             codeAnimationFrame = requestAnimationFrame(draw);
         }
+        /* Si cambia el tamaño de la pantalla con el código visible, se recompone */
+        window.qtxRelayoutCode = function () {
+            const c = document.getElementById('initial-code-canvas');
+            if (c && c.style.opacity === '1' && !completionExitStarted) startInitialCodeAnimation();
+        };
 
         function navigateToEcosystem(event) {
             if (event) event.preventDefault();
@@ -1166,12 +1428,13 @@
             document.body.classList.add('completion-exit');
             const overlay = document.getElementById('intro-overlay');
             overlay.style.zIndex = '50000';
-            overlay.style.transition = 'opacity 1000ms ease, background-color 1000ms ease';
+            overlay.style.transition = 'opacity 650ms ease, background-color 650ms ease';
             overlay.style.backgroundColor = '#ffffff';
             overlay.style.opacity = '1';
+            if (codeAnimationFrame) { cancelAnimationFrame(codeAnimationFrame); codeAnimationFrame = 0; }
             setTimeout(() => {
                 window.location.href = ECOSYSTEM_URL;
-            }, 1000);
+            }, 650);
         }
 
         const completionLink = document.getElementById('completion-quimera');
@@ -1187,6 +1450,7 @@
 
             const puzzleArea = document.getElementById('puzzle-content-area');
             puzzleArea.classList.add('vaporize-effect');
+            if (PERF.prefetch) PERF.prefetch(ECOSYSTEM_URL);   // el ecosistema se descarga mientras se celebra
 
             setTimeout(() => {
                 puzzleArea.style.display = 'none';
@@ -1195,6 +1459,7 @@
                 const lockContainer = document.getElementById('hologram-lock-container');
                 lockContainer.style.display = 'block';
                 lockContainer.classList.add('materialize-effect');
+                if (window.qtxFit) window.qtxFit();
 
                 // El candado se abre; QUIMERA comienza a materializarse detrás del modal.
                 setTimeout(() => {
@@ -1205,7 +1470,7 @@
 
                 // Se conserva el tiempo de exhibición del candado desbloqueado.
                 setTimeout(() => {
-                    const modalBox = document.querySelector('.contenido-modal-principal');
+                    const modalBox = document.querySelector('.modal-glow-shell');
                     if (modalBox) modalBox.classList.add('vaporize-effect');
 
                     const controlsBar = document.querySelector('.controls-bar');
@@ -1222,13 +1487,13 @@
                             controlsBar.style.display = 'none';
                         }
 
-                        // Un segundo después del cierre, aparece la recompensa con barrido láser.
+                        // Tras el cierre, aparece la recompensa con barrido láser.
                         setTimeout(() => {
                             revealCompletionMessage();
-                        }, 1000);
-                    }, 800);
-                }, 4000);
-            }, 800);
+                        }, 600);
+                    }, 560);
+                }, 2900);
+            }, 560);
         }
 
         document.getElementById('iniciar-exploracion').addEventListener('click', function(e) {
@@ -1248,7 +1513,8 @@
                 viewDescifrador.classList.add('materialize-effect');
 
                 initGlifosPuzzle();
-            }, 800);
+                if (window.qtxFit) window.qtxFit();
+            }, 560);
         });
 
         window.addEventListener('pageshow', function(event) {
@@ -1258,6 +1524,209 @@
         });
 
         window.addEventListener('DOMContentLoaded', runIntroSequence);
+
+        /* ═══════════════════════════════════════════════════════════════════════
+           ADAPTACIÓN A CUALQUIER PANTALLA (JS)
+           fitModal(): elige el ancho del modal (una o dos columnas), reserva el
+           espacio de los botones superiores si se encimarían y busca el tamaño
+           de letra más grande con el que TODO el contenido cabe sin desplazar.
+           ═══════════════════════════════════════════════════════════════════════ */
+        (function adaptiveLayer() {
+            'use strict';
+            const rootEl = document.documentElement;
+            const supportsDvh = !!(window.CSS && CSS.supports && CSS.supports('height', '100dvh'));
+            const modalRoot = document.getElementById('modal-principal');
+            const box = document.querySelector('.contenido-modal-principal');
+            const wrap = document.getElementById('modal-inner-scroll');
+            const bar = document.querySelector('.controls-bar');
+            const view1 = document.getElementById('view-zona-oculta');
+            const view2 = document.getElementById('view-descifrador');
+            const subtitle = document.getElementById('descifrador-subtitle');
+            const LONGEST_SUBTITLE = 'Fase 2: Selecciona cada letra y organiza la palabra que será la contraseña a colocar en la zona del CODEX:';
+
+            /* ── Paginador (solo se usa si el texto no cabe con letra legible) ── */
+            let page = 0, pages = null, lastV2U = 0;
+            const pager = document.createElement('div');
+            pager.className = 'qtx-pager';
+            pager.innerHTML = '<button type="button" class="qtx-prev" aria-label="Página anterior">‹ ANTERIOR</button><span class="qtx-count" aria-live="polite"></span><button type="button" class="qtx-next" aria-label="Página siguiente">SIGUIENTE ›</button>';
+            view1.appendChild(pager);
+            const items = Array.from(view1.children).filter((el) => el !== pager);
+            function showPage(n, animate) {
+                if (!pages) return;
+                page = Math.max(0, Math.min(pages.length - 1, n));
+                const set = new Set(pages[page]);
+                items.forEach((el) => el.classList.toggle('pg-hide', !set.has(el)));
+                pager.querySelector('.qtx-count').textContent = (page + 1) + ' / ' + pages.length;
+                pager.querySelector('.qtx-prev').disabled = page === 0;
+                pager.querySelector('.qtx-next').disabled = page === pages.length - 1;
+                if (animate) { view1.classList.remove('qtx-page-in'); void view1.offsetWidth; view1.classList.add('qtx-page-in'); }
+            }
+            pager.querySelector('.qtx-prev').addEventListener('click', (e) => { e.preventDefault(); showPage(page - 1, true); });
+            pager.querySelector('.qtx-next').addEventListener('click', (e) => { e.preventDefault(); showPage(page + 1, true); });
+            (function swipe() {
+                let x0 = null, y0 = null;
+                box.addEventListener('touchstart', (e) => { if (e.touches.length === 1) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; } }, { passive: true });
+                box.addEventListener('touchend', (e) => {
+                    if (x0 === null || !pages || activeView() !== view1) return;
+                    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+                    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) showPage(page + (dx < 0 ? 1 : -1), true);
+                }, { passive: true });
+            })();
+            function unpage() { pages = null; rootEl.classList.remove('qtx-paged'); items.forEach((el) => el.classList.remove('pg-hide')); }
+
+            const viewport = () => ({ W: rootEl.clientWidth || window.innerWidth, H: window.innerHeight || rootEl.clientHeight });
+
+            function setGlobals() {
+                if (supportsDvh) rootEl.style.removeProperty('--app-h');
+                else rootEl.style.setProperty('--app-h', window.innerHeight + 'px');
+                const { W, H } = viewport();
+                const kb = Math.max(1, Math.min(W / 1600, H / 900));
+                rootEl.style.setProperty('--kb', kb.toFixed(4));
+                rootEl.style.setProperty('--kbpx', kb.toFixed(4) + 'px');
+            }
+
+            const activeView = () => (view2 && getComputedStyle(view2).display !== 'none') ? view2 : view1;
+
+            function fitsNow(view) {
+                const pb = parseFloat(getComputedStyle(wrap).paddingBottom) || 0;
+                const need = view.offsetTop + view.offsetHeight + pb;
+                if (need > wrap.clientHeight + 2) return false;
+                const rows = view.querySelectorAll('.glyphs-wrapper');
+                for (const r of rows) if (r.offsetParent && r.scrollWidth > r.clientWidth + 1) return false;
+                return true;
+            }
+
+            /* Reserva superior: solo si el modal invadiría la zona de los botones */
+            function reserveFor(width, W, H, margin) {
+                if (!bar || getComputedStyle(bar).display === 'none') return margin;
+                const r = bar.getBoundingClientRect();
+                const barLeft = W - (parseFloat(getComputedStyle(bar).right) || 0) - bar.offsetWidth;
+                const barBottom = (parseFloat(getComputedStyle(bar).top) || 0) + bar.offsetHeight;
+                const modalRight = (W + width) / 2;
+                return modalRight > barLeft - 8 ? Math.max(margin, barBottom + 8) : margin;
+            }
+
+            function fitModal() {
+                if (!box || !wrap) return;
+                try {
+                    setGlobals();
+                    const { W, H } = viewport();
+                    const view = activeView();
+                    const kb = Math.max(1, Math.min(W / 1600, H / 900));
+                    let maxU = Math.min(16 * kb, Math.max(10.67, W / 60));
+                    const minU = 5.5;
+                    const margin = Math.max(8, Math.round(H * 0.035));
+
+                    /* el descifrador se mide con su texto más largo para no saltar entre fases */
+                    let savedSub = null;
+                    if (view === view2 && subtitle && subtitle.textContent.length < LONGEST_SUBTITLE.length) { savedSub = subtitle.textContent; subtitle.textContent = LONGEST_SUBTITLE; }
+
+                    box.classList.add('fitting');
+                    const modes = [{ cols: 1, width: Math.min(800 * kb, W < 640 ? W * 0.94 : W * 0.85) }];
+                    if (view === view1 && W >= 640 && W > H * 1.05) modes.push({ cols: 2, width: Math.min(1240 * kb, W * 0.92) });
+
+                    const applyMode = (m) => {
+                        box.style.width = m.width.toFixed(1) + 'px';
+                        wrap.style.minHeight = '';
+                        view1.classList.toggle('cols-2', m.cols === 2);
+                        const top = reserveFor(m.width, W, H, margin);
+                        modalRoot.style.setProperty('--m-top', top + 'px');
+                        modalRoot.style.setProperty('--m-bot', margin + 'px');
+                        wrap.style.maxHeight = Math.max(120, H - top - margin) + 'px';
+                    };
+                    const setU = (u) => box.style.setProperty('--u', u.toFixed(3) + 'px');
+                    const solve = (m) => {
+                        applyMode(m);
+                        setU(maxU); if (fitsNow(view)) return { m, u: maxU, ok: true };
+                        setU(minU); if (!fitsNow(view)) return { m, u: minU, ok: false };
+                        let lo = minU, hi = maxU;
+                        for (let i = 0; i < 13; i++) { const mid = (lo + hi) / 2; setU(mid); if (fitsNow(view)) lo = mid; else hi = mid; }
+                        return { m, u: lo, ok: true };
+                    };
+
+                    if (view === view1) unpage();
+                    if (view === view2) {
+                        const lockShown = getComputedStyle(document.getElementById('hologram-lock-container')).display !== 'none';
+                        if (lockShown && lastV2U) maxU = Math.min(maxU, lastV2U);
+                    }
+                    let best = solve(modes[0]);
+                    if (modes[1]) {
+                        const two = solve(modes[1]);
+                        if ((two.ok && (!best.ok || two.u > best.u * 1.12)) || (!best.ok && !two.ok)) best = two;
+                    }
+                    /* párrafo mínimo cómodo: 12 px en dos columnas (pantallas apaisadas), 14 px en una */
+                    const READABLE_U = best.m.cols === 2 ? 8.0 : 9.34;
+                    if (view === view1 && best.u < Math.min(READABLE_U, maxU) - 0.01) {
+                        /* Paginación: se busca el menor número de páginas con letra legible */
+                        const m = (W > H * 1.05 && W >= 560) ? { cols: 2, width: Math.min(1240 * kb, W * 0.94) } : modes[0];
+                        applyMode(m); rootEl.classList.add('qtx-paged');
+                        const pack = (u) => {
+                            setU(u); const out = []; let cur = [];
+                            items.forEach((el) => el.classList.add('pg-hide'));
+                            for (const el of items) {
+                                el.classList.remove('pg-hide');
+                                if (cur.length && !fitsNow(view)) { cur.forEach((c) => c.classList.add('pg-hide')); out.push(cur); cur = [el]; }
+                                else cur.push(el);
+                            }
+                            out.push(cur);
+                            return out;
+                        };
+                        const lowU = Math.min(6.5, maxU);
+                        let chosen = null;
+                        const MAXP = 6;
+                        const PAGE_U = m.cols === 2 ? 8.0 : 9.34;
+                        for (let n = 2; n <= MAXP && !chosen; n++) {
+                            if (pack(maxU).length <= n) { chosen = { u: maxU }; break; }
+                            if (pack(lowU).length > n) continue;
+                            let lo = lowU, hi = maxU;
+                            for (let i = 0; i < 9; i++) { const mid = (lo + hi) / 2; if (pack(mid).length <= n) lo = mid; else hi = mid; }
+                            if (lo >= PAGE_U - 0.01 || n === MAXP) chosen = { u: lo };
+                        }
+                        if (!chosen) chosen = { u: lowU };
+                        pages = pack(chosen.u);
+                        best = { m, u: chosen.u, ok: true };
+                        setU(chosen.u);
+                        /* todas las páginas con la misma altura: el marco no «salta» al pasar de página */
+                        let hMax = 0; const keep = Math.min(page, pages.length - 1);
+                        pages.forEach((pg, i) => { showPage(i, false); hMax = Math.max(hMax, wrap.offsetHeight); });
+                        wrap.style.minHeight = hMax + 'px';
+                        showPage(keep, false);
+                    } else {
+                        page = 0;
+                    }
+                    if (!pages) { applyMode(best.m); setU(best.u); }
+                    if (view === view2 && getComputedStyle(document.getElementById('puzzle-content-area')).display !== 'none') lastV2U = best.u;
+                    if (savedSub !== null) subtitle.textContent = savedSub;
+                    wrap.classList.toggle('fit-fail', !fitsNow(view));
+                    wrap.scrollTop = 0; void wrap.offsetHeight;
+                    box.classList.remove('fitting');
+                } catch (err) { console.error('[Quimeratrix] fitModal error:', err); box.classList.remove('fitting'); }
+            }
+
+            let t = null, rq = 0;
+            function onViewportChange() {
+                if (!rq) rq = requestAnimationFrame(() => { rq = 0; fitModal(); });
+                clearTimeout(t);
+                t = setTimeout(() => { fitModal(); if (window.qtxRelayoutCode) window.qtxRelayoutCode(); }, 220);
+            }
+            window.addEventListener('resize', onViewportChange);
+            window.addEventListener('orientationchange', () => setTimeout(onViewportChange, 150));
+            if (window.visualViewport) window.visualViewport.addEventListener('resize', onViewportChange);
+            window.addEventListener('scroll', () => { if (window.scrollX || window.scrollY) window.scrollTo(0, 0); }, { passive: true });
+            if (window.ResizeObserver && bar) new ResizeObserver(() => requestAnimationFrame(fitModal)).observe(bar);
+
+            /* Si el dispositivo no admite pantalla completa (p. ej. iPhone), se oculta el botón */
+            (function hideFullscreenIfUnsupported() {
+                const ok = !!(rootEl.requestFullscreen || rootEl.webkitRequestFullscreen);
+                const btn = document.getElementById('fullscreen-toggle');
+                if (!ok && btn) btn.style.display = 'none';
+            })();
+
+            window.qtxFit = fitModal;
+            setGlobals(); fitModal();
+            if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitModal);
+            window.addEventListener('load', fitModal);
+        })();
     </script>
 </body>
 </html>
