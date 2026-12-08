@@ -692,6 +692,8 @@
             .modal-glow-shell::after { animation: none; opacity: .5; }
             .holo-lock { animation: none; }
         }
+        /* el resplandor de los textos ya revelados ya no queda recortado en un rectángulo */
+        .laser-burn-effect.revealed, #completion-message.revealed { clip-path: none; -webkit-clip-path: none; }
     </style>
 </head>
 <body>
